@@ -1,0 +1,84 @@
+# Trap the Bot
+
+**Bekhruz Tursunbaev · INFOSCI 102 · Holiday Edition**
+
+Trap the Bot is a Python puzzle game for classmates who want a quick strategy
+challenge. Place gift walls to make Santa Bot take a longer route to the exit.
+The bot always follows a shortest route, so your walls have to create a real
+detour. You have a limited number of gifts and must leave the exit reachable.
+Three levels, hints, undo, and saved best scores let you keep trying new layouts.
+
+![Trap the Bot game window](showcase.png)
+
+## Run
+
+Download the repository ZIP, extract it, and open a terminal in that folder.
+Use Python 3 with Tkinter. No pip packages, accounts, API keys, or internet
+connection are needed to play.
+
+```sh
+python3 trap_the_bot.py
+```
+
+On Windows, use `python trap_the_bot.py` if that is your Python command.
+Keep `levels.py` and `assets/` beside the main file.
+[Full setup and verification instructions](REPLICATION.md).
+
+## Play
+
+1. Click a white cell to add a gift. Click an orange gift to remove it.
+2. Watch **Extra steps** update as you edit.
+3. Press **Run Bot** to animate the route and record your score.
+4. Reach the target to unlock the next level.
+
+Score = current shortest-route steps − original shortest-route steps.
+For example, a change from 22 to 26 steps earns 4 points.
+
+Gray walls, the start, and the exit are fixed. A gift that blocks every route
+is rejected. **Undo** reverses your last edit. **Reset Board** stops the bot
+and clears gifts on that level. **Hint** suggests one useful added wall.
+It cannot solve combinations or recommend moving a wall.
+
+| Level | Gift budget | Target extra steps |
+| --- | ---: | ---: |
+| First Detour | 5 | 4 |
+| Cross the Gaps | 7 | 10 |
+| The Long Way Home | 10 | 18 |
+
+Layouts stay in memory when you switch levels. Best scores persist in
+`scores.txt` between launches. Wall layouts do not persist between launches.
+A preview alone does not save a best score or unlock a level.
+
+## Inputs and outputs
+
+- Inputs: mouse clicks, button presses, level maps, and saved scores.
+- Processing: wall validation, breadth-first search, hint comparison, scoring.
+- Outputs: the grid, animated route, feedback, unlocked levels, score file.
+
+## Code and checks
+
+`shortest_path` implements breadth-first search with a list and a parent
+dictionary. `MazeBoard` owns the rules. `GameWindow` owns drawing and events.
+The bot moves horizontally or vertically, with every move costing one step.
+
+```sh
+python3 -m unittest -v
+```
+
+The 27 tests cover routes, invalid moves, hints, saved scores, mouse bindings,
+timer cancellation, level progress, and score previews.
+See [the code guide](CODE_GUIDE.md) for the algorithm and each method.
+The [syntax walkthrough](READING_THE_CODE.md) explains the individual Python
+expressions and Tkinter options.
+
+## Documentation and demo
+
+- [Replication Instructions](REPLICATION.md)
+- [AI Use and External Resources Disclosure](AI_USE_AND_EXTERNAL_RESOURCES.md)
+- [Relevant development prompts](PROMPTS.md)
+- [Demo plan and speaking notes](demo/DEMO_SCRIPT.md)
+- [Demo slides](demo/Trap_the_Bot_Demo.pptx) and [PDF backup](demo/Trap_the_Bot_Demo.pdf)
+
+The implementation, tests, and documentation received substantial assistance
+from OpenAI Codex. The robot faces and cover illustration are AI-generated.
+The separate disclosure describes that assistance and the tutorial sources.

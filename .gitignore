@@ -1,0 +1,7 @@
+__pycache__/
+scores.txt
+*.zip
+.DS_Store
+.review/
+.presentation-build/
+submission/
