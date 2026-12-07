@@ -6,10 +6,16 @@ from tkinter import messagebox
 from levels import LEVELS
 
 
+def inside_board(size, cell):
+    """Check that the row and column are both inside the grid."""
+    row, col = cell
+    return 0 <= row < size and 0 <= col < size
+
+
 def shortest_path(size, start, goal, walls):
     """Return a shortest grid route, or None when the exit cannot be reached."""
-    for row, col in [start, goal]:
-        if not (0 <= row < size and 0 <= col < size):
+    for cell in [start, goal]:
+        if not inside_board(size, cell):
             return None
     if start in walls or goal in walls:
         return None
@@ -31,8 +37,7 @@ def shortest_path(size, start, goal, walls):
         neighbors = [(row - 1, col), (row, col + 1),
                      (row + 1, col), (row, col - 1)]
         for cell in neighbors:
-            neighbor_row, neighbor_col = cell
-            if 0 <= neighbor_row < size and 0 <= neighbor_col < size:
+            if inside_board(size, cell):
                 if cell not in walls and cell not in previous:
                     # Remember the cell we came from so we can rebuild the route.
                     previous[cell] = current
@@ -118,8 +123,8 @@ class MazeBoard:
         self.fixed_walls = set(fixed_walls)
         self.player_walls = set()
         self.changes = []
-        for row, col in self.fixed_walls:
-            if not (0 <= row < size and 0 <= col < size):
+        for cell in self.fixed_walls:
+            if not inside_board(size, cell):
                 raise ValueError("A fixed wall is outside the board.")
         route = self.find_route()
         if route is None:
@@ -135,8 +140,7 @@ class MazeBoard:
         return shortest_path(self.size, self.start, self.goal, self.all_walls())
 
     def toggle_wall(self, cell):
-        row, col = cell
-        if not (0 <= row < self.size and 0 <= col < self.size):
+        if not inside_board(self.size, cell):
             raise ValueError("Click inside the board.")
         if cell == self.start or cell == self.goal or cell in self.fixed_walls:
             raise ValueError("The start, exit, and gray walls cannot be changed.")
@@ -178,15 +182,17 @@ class MazeBoard:
         for row in range(self.size):
             for col in range(self.size):
                 cell = (row, col)
-                if cell not in walls and cell != self.start and cell != self.goal:
-                    candidate = walls.copy()
-                    candidate.add(cell)
-                    route = shortest_path(self.size, self.start, self.goal, candidate)
-                    if route is not None:
-                        gain = len(route) - 1 - current_steps
-                        if gain > best_gain:
-                            best_cell = cell
-                            best_gain = gain
+                if cell in walls or cell == self.start or cell == self.goal:
+                    continue
+                candidate = walls.copy()
+                candidate.add(cell)
+                route = shortest_path(self.size, self.start, self.goal, candidate)
+                if route is None:
+                    continue
+                gain = len(route) - 1 - current_steps
+                if gain > best_gain:
+                    best_cell = cell
+                    best_gain = gain
         return best_cell, best_gain
 
 
@@ -232,14 +238,14 @@ class GameWindow:
         # These dictionaries keep the images alive after this method returns.
         for mood in ["ready", "running", "win"]:
             try:
-                small = tk.PhotoImage(master=self.root,
-                                      file=folder / ("robot_" + mood + ".png"))
-                large = tk.PhotoImage(master=self.root,
-                                      file=folder / ("robot_" + mood + "_large.png"))
+                small = tk.PhotoImage(
+                    master=self.root, file=folder / f"robot_{mood}.png")
+                large = tk.PhotoImage(
+                    master=self.root, file=folder / f"robot_{mood}_large.png")
                 self.robot_images[mood] = small
                 self.portrait_images[mood] = large
             except tk.TclError:
-                # draw() makes a blue face if these PNGs cannot be loaded.
+                # draw_robot() makes a blue face if these PNGs cannot be loaded.
                 pass
 
     def build_window(self):
@@ -252,6 +258,18 @@ class GameWindow:
         self.root.option_add("*Button.highlightBackground", self.BACKGROUND)
         self.root.option_add("*Menubutton.highlightBackground", self.BACKGROUND)
         self.root.resizable(False, False)
+        self.build_header()
+        frame = tk.Frame(self.root, bg=self.BACKGROUND)
+        frame.pack(padx=20, pady=8)
+        self.canvas = tk.Canvas(
+            frame, width=12 * self.CELL, height=12 * self.CELL,
+            highlightthickness=0, background="white")
+        self.canvas.grid(row=0, column=0, sticky="n")
+        self.canvas.bind("<Button-1>", self.on_click)
+        self.build_controls(frame)
+        self.build_footer()
+
+    def build_header(self):
         title_label = tk.Label(
             self.root, text="Trap the Bot", font=("Arial", 25, "bold"),
             bg=self.BACKGROUND, fg="#184e45")
@@ -265,13 +283,8 @@ class GameWindow:
             self.root, textvariable=self.level_text,
             font=("Arial", 12, "bold"), bg=self.BACKGROUND)
         level_label.pack(pady=(10, 4))
-        frame = tk.Frame(self.root, bg=self.BACKGROUND)
-        frame.pack(padx=20, pady=8)
-        self.canvas = tk.Canvas(
-            frame, width=12 * self.CELL, height=12 * self.CELL,
-            highlightthickness=0, background="white")
-        self.canvas.grid(row=0, column=0, sticky="n")
-        self.canvas.bind("<Button-1>", self.on_click)
+
+    def build_controls(self, frame):
         controls = tk.Frame(frame, bg=self.BACKGROUND)
         controls.grid(row=0, column=1, padx=(20, 0), sticky="n")
         self.portrait = tk.Label(controls, bg=self.BACKGROUND, text="Santa Bot")
@@ -285,20 +298,7 @@ class GameWindow:
             controls, textvariable=self.result_text, justify="left",
             width=28, height=3, anchor="w", bg=self.BACKGROUND)
         score_label.pack(pady=(7, 8))
-        buttons = tk.Frame(controls, bg=self.BACKGROUND)
-        buttons.pack(fill="x")
-        self.run_button = tk.Button(
-            buttons, text="Run Bot", width=12, command=self.on_run)
-        self.run_button.grid(row=0, column=0, padx=2, pady=3)
-        reset_button = tk.Button(
-            buttons, text="Reset Board", width=12, command=self.on_reset)
-        reset_button.grid(row=0, column=1, padx=2, pady=3)
-        self.undo_button = tk.Button(
-            buttons, text="Undo", width=12, command=self.on_undo)
-        self.undo_button.grid(row=1, column=0, padx=2, pady=3)
-        self.hint_button = tk.Button(
-            buttons, text="Hint", width=12, command=self.on_hint)
-        self.hint_button.grid(row=1, column=1, padx=2, pady=3)
+        self.build_buttons(controls)
         speed_label = tk.Label(
             controls, text="Robot speed", bg=self.BACKGROUND)
         speed_label.pack(pady=(7, 0))
@@ -314,6 +314,24 @@ class GameWindow:
         help_button = tk.Button(
             controls, text="How to Play", command=self.show_help)
         help_button.pack(fill="x")
+
+    def build_buttons(self, controls):
+        buttons = tk.Frame(controls, bg=self.BACKGROUND)
+        buttons.pack(fill="x")
+        self.run_button = tk.Button(
+            buttons, text="Run Bot", width=12, command=self.on_run)
+        self.run_button.grid(row=0, column=0, padx=2, pady=3)
+        reset_button = tk.Button(
+            buttons, text="Reset Board", width=12, command=self.on_reset)
+        reset_button.grid(row=0, column=1, padx=2, pady=3)
+        self.undo_button = tk.Button(
+            buttons, text="Undo", width=12, command=self.on_undo)
+        self.undo_button.grid(row=1, column=0, padx=2, pady=3)
+        self.hint_button = tk.Button(
+            buttons, text="Hint", width=12, command=self.on_hint)
+        self.hint_button.grid(row=1, column=1, padx=2, pady=3)
+
+    def build_footer(self):
         navigation = tk.Frame(self.root, bg=self.BACKGROUND)
         navigation.pack(pady=5)
         self.previous_button = tk.Button(
@@ -338,8 +356,8 @@ class GameWindow:
         self.board = self.boards[number]
         self.clear_preview()
         level = LEVELS[number]
-        self.level_text.set("Level " + str(number + 1) + " of 3  -  " + level["name"])
-        self.goal_text.set("Target: " + str(level["target"]) + " extra steps")
+        self.level_text.set(f"Level {number + 1} of 3  -  {level['name']}")
+        self.goal_text.set(f"Target: {level['target']} extra steps")
         self.message.set("Click empty cells to add gifts. Click orange gifts to remove them.")
         self.draw()
         self.update_controls()
@@ -356,9 +374,9 @@ class GameWindow:
         """Display route lengths and extra steps without saving a best score."""
         steps = len(self.board.find_route()) - 1
         extra = steps - self.board.original_steps
-        summary = "Original: " + str(self.board.original_steps) + " steps\n"
-        summary += "Current: " + str(steps) + " steps\n"
-        summary += "Extra steps: " + str(extra)
+        summary = f"Original: {self.board.original_steps} steps\n"
+        summary += f"Current: {steps} steps\n"
+        summary += f"Extra steps: {extra}"
         self.result_text.set(summary)
 
     def draw(self):
@@ -366,47 +384,57 @@ class GameWindow:
         trail = self.route[:self.step_index + 1]
         for row in range(self.board.size):
             for col in range(self.board.size):
-                cell = (row, col)
-                color = "#ffffff"
-                text = ""
-                if cell in trail:
-                    color = "#d6edf8"
-                if cell in self.board.fixed_walls:
-                    color = "#8290a3"
-                if cell in self.board.player_walls:
-                    color = "#eda64b"
-                if cell == self.board.start:
-                    text = "S"
-                if cell == self.board.goal:
-                    color = "#8bd3b0"
-                    text = "E"
-                x = col * self.CELL
-                y = row * self.CELL
-                self.canvas.create_rectangle(x, y, x + self.CELL, y + self.CELL,
-                                             fill=color, outline="#d5dce5")
-                if cell in self.board.player_walls:
-                    self.canvas.create_line(x + 18, y + 2, x + 18, y + 34, fill="#fff1cf", width=3)
-                    self.canvas.create_line(x + 2, y + 15, x + 34, y + 15, fill="#fff1cf", width=3)
-                if text:
-                    self.canvas.create_text(x + 18, y + 18, text=text,
-                                            font=("Arial", 12, "bold"), fill="#203047")
-                if cell == self.hint_cell:
-                    self.canvas.create_rectangle(x + 3, y + 3, x + 33, y + 33,
-                                                 outline="#d29b00", width=3)
+                self.draw_cell(row, col, trail)
+        self.draw_robot()
+        remaining = self.board.wall_limit - len(self.board.player_walls)
+        self.wall_text.set(f"Walls left: {remaining} / {self.board.wall_limit}")
+        if self.mood in self.portrait_images:
+            self.portrait.configure(image=self.portrait_images[self.mood], text="")
+
+    def draw_cell(self, row, col, trail):
+        cell = (row, col)
+        color = "#ffffff"
+        text = ""
+        if cell in trail:
+            color = "#d6edf8"
+        if cell in self.board.fixed_walls:
+            color = "#8290a3"
+        if cell in self.board.player_walls:
+            color = "#eda64b"
+        if cell == self.board.start:
+            text = "S"
+        if cell == self.board.goal:
+            color = "#8bd3b0"
+            text = "E"
+        x = col * self.CELL
+        y = row * self.CELL
+        self.canvas.create_rectangle(
+            x, y, x + self.CELL, y + self.CELL, fill=color, outline="#d5dce5")
+        if cell in self.board.player_walls:
+            self.canvas.create_line(
+                x + 18, y + 2, x + 18, y + 34, fill="#fff1cf", width=3)
+            self.canvas.create_line(
+                x + 2, y + 15, x + 34, y + 15, fill="#fff1cf", width=3)
+        if text:
+            self.canvas.create_text(
+                x + 18, y + 18, text=text,
+                font=("Arial", 12, "bold"), fill="#203047")
+        if cell == self.hint_cell:
+            self.canvas.create_rectangle(
+                x + 3, y + 3, x + 33, y + 33, outline="#d29b00", width=3)
+
+    def draw_robot(self):
         row, col = self.robot
         x = col * self.CELL
         y = row * self.CELL
         if self.mood in self.robot_images:
             self.canvas.create_image(x + 18, y + 18, image=self.robot_images[self.mood])
         else:
-            self.canvas.create_rectangle(x + 5, y + 7, x + 31, y + 29,
-                                         fill="#3677ce", outline="#235898", width=2)
+            self.canvas.create_rectangle(
+                x + 5, y + 7, x + 31, y + 29,
+                fill="#3677ce", outline="#235898", width=2)
             self.canvas.create_oval(x + 10, y + 12, x + 14, y + 16, fill="white")
             self.canvas.create_oval(x + 22, y + 12, x + 26, y + 16, fill="white")
-        remaining = self.board.wall_limit - len(self.board.player_walls)
-        self.wall_text.set("Walls left: " + str(remaining) + " / " + str(self.board.wall_limit))
-        if self.mood in self.portrait_images:
-            self.portrait.configure(image=self.portrait_images[self.mood], text="")
 
     def update_controls(self):
         state = "normal"
@@ -427,7 +455,7 @@ class GameWindow:
         if best == -1:
             self.best_text.set("Best score: not played yet")
         else:
-            self.best_text.set("Best score: " + str(best) + " extra steps")
+            self.best_text.set(f"Best score: {best} extra steps")
 
     def on_click(self, event):
         if self.running:
@@ -466,7 +494,7 @@ class GameWindow:
         self.robot = self.route[self.step_index]
         self.draw()
         steps = len(self.route) - 1
-        self.result_text.set("Walking: " + str(self.step_index) + " / " + str(steps) + " steps")
+        self.result_text.set(f"Walking: {self.step_index} / {steps} steps")
         if self.step_index == len(self.route) - 1:
             self.finish_run()
         else:
@@ -483,12 +511,16 @@ class GameWindow:
         if score >= target:
             self.mood = "win"
             if self.level_number == len(LEVELS) - 1:
-                self.message.set("You passed all three levels! Try again to improve your best scores.")
+                self.message.set(
+                    "You passed all three levels! Try again to improve your best scores.")
             else:
-                self.message.set("Target reached! Next Level is unlocked. Can you make an even longer route?")
+                self.message.set(
+                    "Target reached! Next Level is unlocked. Can you make an even longer route?")
         else:
             self.mood = "ready"
-            self.message.set("Santa escaped! Add " + str(target - score) + " more extra steps to reach the target.")
+            missing = target - score
+            self.message.set(
+                f"Santa escaped! Add {missing} more extra steps to reach the target.")
         if score > self.best_scores[self.level_number]:
             self.best_scores[self.level_number] = score
             if not save_scores(self.score_file, self.best_scores):
@@ -528,7 +560,8 @@ class GameWindow:
         elif self.hint_cell is None:
             self.message.set("No single added wall makes a longer route. Try moving a few walls.")
         else:
-            self.message.set("Try the yellow cell: that gift adds " + str(gain) + " steps to the current route.")
+            self.message.set(
+                f"Try the yellow cell: that gift adds {gain} steps to the current route.")
         self.draw()
 
     def previous_level(self):
@@ -538,14 +571,17 @@ class GameWindow:
         self.load_level(self.level_number + 1)
 
     def show_help(self):
-        messagebox.showinfo("How to Play",
-                            "Click an empty cell to add a gift wall. Click an orange gift to remove it.\n\n"
-                            "Run Bot shows the shortest escape route. Your score is the extra steps "
-                            "compared with the original board. Reach the target to unlock the next level.\n\n"
-                            "You cannot change gray walls, the start, or the exit, or block the exit "
-                            "completely. Reset stops the robot and clears your walls. Undo reverses "
-                            "one wall change. Hint suggests one useful wall; it does not solve the whole level.",
-                            parent=self.root)
+        instructions = "Click an empty cell to add a gift wall. "
+        instructions += "Click an orange gift to remove it.\n\n"
+        instructions += "Run Bot shows the shortest escape route. "
+        instructions += "Your score is the extra steps compared with the original board. "
+        instructions += "Reach the target to unlock the next level.\n\n"
+        instructions += "You cannot change gray walls, the start, or the exit, "
+        instructions += "or block the exit completely. "
+        instructions += "Reset stops the robot and clears your walls. "
+        instructions += "Undo reverses one wall change. "
+        instructions += "Hint suggests one useful wall; it does not solve the whole level."
+        messagebox.showinfo("How to Play", instructions, parent=self.root)
 
     def close(self):
         self.stop_animation()

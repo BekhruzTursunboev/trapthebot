@@ -60,6 +60,9 @@ A preview alone does not save a best score or unlock a level.
 `shortest_path` implements breadth-first search with a list and a parent
 dictionary. `MazeBoard` owns the rules. `GameWindow` owns drawing and events.
 The bot moves horizontally or vertically, with every move costing one step.
+Small methods separate the header, controls, navigation, grid cells, and robot.
+The code uses the functions, classes, loops, containers, and Tkinter callbacks
+used in class, including f-strings for display text.
 
 ```sh
 python3 -m unittest -v
@@ -74,11 +77,11 @@ expressions and Tkinter options.
 ## Documentation and demo
 
 - [Replication Instructions](REPLICATION.md)
-- [AI Use and External Resources Disclosure](AI_USE_AND_EXTERNAL_RESOURCES.md)
-- [Relevant development prompts](PROMPTS.md)
 - [Demo plan and speaking notes](demo/DEMO_SCRIPT.md)
 - [Demo slides](demo/Trap_the_Bot_Demo.pptx) and [PDF backup](demo/Trap_the_Bot_Demo.pdf)
 
-The implementation, tests, and documentation received substantial assistance
-from OpenAI Codex. The robot faces and cover illustration are AI-generated.
-The separate disclosure describes that assistance and the tutorial sources.
+## AI help
+
+I used OpenAI Codex to brainstorm the algorithm, research Tkinter, help write
+and simplify the code, debug problems, and write and review tests and documentation.
+I also used AI image generation for the robot faces and cover illustration.

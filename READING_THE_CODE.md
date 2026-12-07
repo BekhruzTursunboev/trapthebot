@@ -32,11 +32,11 @@ The first line makes a two-item tuple. The second reads its items into two
 names. A cell such as `(8, 6)` means row 8, column 6 when counting from zero.
 `for row, col in self.fixed_walls` reads one stored pair on each repetition.
 
-In BFS, `neighbor_row` and `neighbor_col` are the coordinates of the neighbor
-being checked. `row` and `col` belong to the current cell.
+`inside_board(size, cell)` unpacks a cell into its row and column and checks
+both coordinates. BFS calls it for the endpoints and neighboring cells.
 
 ```python
-0 <= neighbor_row < size
+0 <= row < size
 ```
 
 This checks that the row is at least zero and less than the number of rows.
@@ -70,7 +70,7 @@ Index `[0]` reads the first item of a sequence; `[-1]` reads the last.
 
 ## Following BFS one statement at a time
 
-1. `for row, col in [start, goal]` checks both endpoints.
+1. `for cell in [start, goal]` checks both endpoints using `inside_board`.
 2. The boundary and wall checks return `None` for an invalid endpoint.
 3. `waiting` begins with the start. `previous` begins with its parent `None`.
 4. `index = 0` points at the first waiting cell.
@@ -88,6 +88,10 @@ Index `[0]` reads the first item of a sequence; `[-1]` reads the last.
 
 `None` means there is no route or no parent, depending on the variable.
 It is different from an empty list. `is None` checks specifically for that value.
+
+In `find_hint`, `continue` skips the rest of the current loop repetition.
+The loop uses it to skip protected cells and candidate walls that seal the exit.
+It then checks the next cell without another layer of nested `if` statements.
 
 ## Route lengths and slices
 
@@ -151,6 +155,11 @@ split them into lines. Leaving the indented `with` block closes the file.
 to displayable text. `"\n"` is a newline. `file.write(...)` writes that text.
 `[-1] * len(LEVELS)` makes one unplayed score for each level.
 
+The interface uses f-strings to place values inside text. For example,
+`f"Current: {steps} steps"` becomes `"Current: 26 steps"` when `steps` is 26.
+Python evaluates the expression inside each pair of braces and inserts it.
+This is the same string syntax used in the class animation and recursion demos.
+
 `except FileNotFoundError` handles a missing save. `except (OSError, ValueError)`
 handles a read problem or invalid score data. Saving returns `False` for a
 write error, allowing the caller to show feedback and keep the game running.
@@ -176,6 +185,11 @@ method when clicked. `Canvas` draws the grid. `OptionMenu` offers speed choices.
 `pack` arranges widgets one after another. `grid` places them in numbered rows
 and columns. The outer window uses `pack`; the board/controls frame uses
 `grid`; each group of children has its own layout.
+
+`build_window` calls `build_header`, `build_controls`, and `build_footer` to
+assemble those parts. `build_controls` calls `build_buttons` for the four
+game buttons. These are ordinary method calls. Each method creates widgets
+inside the parent frame it receives.
 
 | Argument or call | Why the game uses it |
 | --- | --- |
@@ -203,7 +217,7 @@ and columns. The outer window uses `pack`; the board/controls frame uses
 Some lines list named arguments to a call that starts on an earlier line.
 Python allows those line breaks inside parentheses. The closing `)` finishes
 the call. Adjacent quoted strings inside a call join into one string, as in
-the legend and help message. This keeps long text off a single huge line.
+the legend. The help message builds its text with `+=`, adding one part at a time.
 
 ## Tkinter defaults and images
 
@@ -216,9 +230,9 @@ backgrounds, disabled text, and borders so Mac dark mode remains readable.
 The small and large image dictionaries keep references to those image objects.
 Without those references, a loaded image can disappear after the method returns.
 `except tk.TclError` handles an image-load failure. `pass` deliberately does
-nothing there because `draw()` has a plain robot-face fallback.
+nothing there because `draw_robot()` has a plain robot-face fallback.
 
-The filename expression `"robot_" + mood + ".png"` creates names such as
+The filename f-string `f"robot_{mood}.png"` creates names such as
 `robot_ready.png`. The second filename adds `_large` for the side portrait.
 
 ## Clicks, buttons, and closing
@@ -246,6 +260,9 @@ window's close button. `resizable(False, False)` prevents resizing both axes.
 line thickness, unlike the character-based width on a text label.
 
 `canvas.delete("all")` clears the previous picture before rebuilding it.
+`draw` loops through every row and column and calls `draw_cell` for each
+square. After drawing the squares, it calls `draw_robot` once. This keeps
+the bot above the board and keeps each drawing method short.
 `if text:` is true when the label string contains S or E and false for `""`.
 `if self.mood in self.robot_images` checks that the required PNG actually loaded.
 

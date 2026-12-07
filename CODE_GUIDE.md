@@ -46,6 +46,12 @@ successful edits in order. `LEVELS` is a list of three dictionaries.
 
 ## The free functions
 
+### `inside_board(size, cell)`
+
+Read the cell's row and column and check that each is between zero and
+`size - 1`. Pathfinding, board setup, and gift placement call the same helper,
+so the boundary rule is written in one place.
+
 ### `shortest_path(size, start, goal, walls)`
 
 1. Reject endpoints outside the grid or inside walls.
@@ -118,11 +124,17 @@ the corresponding label when `.set(...)` is called.
 | --- | --- |
 | `__init__` | Set initial state, load scores and artwork, build widgets, open level 1, register the close handler. |
 | `load_images` | Load small board icons and large portraits; keep references on `self`. Use drawn faces when files are missing. |
-| `build_window` | Create the canvas, labels, buttons, speed menu, and mouse binding. Set readable colors. |
+| `build_window` | Set window colors, create the canvas and mouse binding, and call the layout methods. |
+| `build_header` | Create the title, short introduction, and level heading. |
+| `build_controls` | Create the side panel with portrait, scores, buttons, speed menu, legend, and help. |
+| `build_buttons` | Create and place Run, Reset, Undo, and Hint. |
+| `build_footer` | Create the level navigation and feedback message. |
 | `load_level` | Check unlock status, cancel an old run, create a board on its first visit or reuse it later, clear the route preview, update the display. |
 | `clear_preview` | Clear the displayed route and hint, put the bot at the start, restore the ready face, and show the score preview. |
 | `show_score` | Find the current shortest route and show original, current, and extra steps. This does not record a best score. |
-| `draw` | Redraw cells, gift ribbons, route trail, hint outline, exit, bot, portrait, and remaining-wall count. |
+| `draw` | Clear the canvas, loop through cells, draw the bot, and update the portrait and wall count. |
+| `draw_cell` | Draw one square with its color, gift ribbons, S/E label, and hint outline. |
+| `draw_robot` | Draw the current bot image, or the plain face when artwork is unavailable. |
 | `update_controls` | Enable or disable buttons according to running state, undo history, and level unlocks; display the best score. |
 | `on_click` | Turn pixel coordinates into a cell, ask the board to edit it, catch invalid moves, and redraw. |
 | `on_run` | Find the route, mark the bot as running, disable editing controls, and start animation. |
