@@ -208,3 +208,25 @@ If you need a reliable demonstration layout, the level 1 wall cells below
 produce 22 extra steps. Coordinates are zero-based `(row, column)`:
 `(1, 5), (2, 6), (4, 2), (8, 6), (9, 4)`. They are a passing example, not a
 claim that this is the best possible score.
+
+## Christmas graphics and full screen
+
+`load_images` keeps the red texture, standing Santa, button background, and
+robot faces in dictionaries so Tkinter can keep showing them. A missing
+decoration is skipped, and the robot still has a drawn fallback.
+
+The header, controls, and footer sit inside `self.content`. Packing this
+frame with `expand=True` centers the game when the window grows. The board
+still uses the same 36-pixel cells and mouse coordinates.
+
+`toggle_fullscreen` reads the window's full-screen setting and changes it
+to the opposite value. The button and F11 call that method. Esc calls
+`leave_fullscreen`, which sets the value to False. These methods only change
+the window. They do not change walls, routes, scores, or saved progress.
+
+## Optional music
+
+`music.py` keeps audio outside the board rules. It starts the Mac audio player
+as a separate process and uses a Tkinter timer to check when the track ends.
+The Music button stops that process and cancels the timer. If the player
+fails, the music turns off and the game stays playable.

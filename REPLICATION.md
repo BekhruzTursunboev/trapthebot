@@ -4,7 +4,7 @@ Trap the Bot, Holiday Edition. Bekhruz Tursunbaev, INFOSCI 102.
 
 ## Tested environment
 
-Verified on December 5, 2026:
+Verified on December 9, 2026:
 
 | Item | Tested value |
 | --- | --- |
@@ -25,8 +25,11 @@ python3 -c "import tkinter as tk; root = tk.Tk(); print(root.tk.call('info', 'pa
 ```
 
 The tested setup prints Python 3.14.7 and Tk 9.0.4. No third-party package
-installation is needed: the game imports `pathlib`, `tkinter`, and its own
-`levels.py`. The tests also use the standard library.
+installation is needed: the game uses `pathlib`, `tkinter`, `shutil`,
+`subprocess`, and its own `levels.py` and `music.py`.
+The tests also use the standard library.
+Music playback uses the macOS built-in `afplay` command. If it is unavailable,
+the game remains playable without music.
 
 If Python or Tkinter is missing, obtain a desktop Python installer from
 [python.org](https://www.python.org/downloads/). On macOS or Windows, run it
@@ -43,6 +46,7 @@ Extract it and open a terminal in the extracted folder. Keep these together:
 ```text
 trap_the_bot.py
 levels.py
+music.py
 assets/
     robot_ready.png
     robot_running.png
@@ -50,6 +54,10 @@ assets/
     robot_ready_large.png
     robot_running_large.png
     robot_win_large.png
+    christmas_background.png
+    christmas_santa.png
+    christmas_run_button.png
+    christmas_music.wav
 ```
 
 No dataset, model weights, credentials, API, or configuration download is
@@ -91,7 +99,7 @@ Reset stops an animation. Interrupted runs do not record a new best score.
 python3 -m unittest -v
 ```
 
-Expected: **Ran 27 tests**, followed by **OK**. GUI tests use real Tkinter
+Expected: **Ran 33 tests**, followed by **OK**. GUI tests use real Tkinter
 widgets and timers, so they require a graphical session. For model/file tests:
 
 ```sh
@@ -100,6 +108,12 @@ python3 -m unittest -v test_trap_the_bot
 
 Expected: **Ran 18 tests**, followed by **OK**. Tests use temporary score
 files and do not change real game progress.
+
+The six music-control tests use mock players, so they do not play sound:
+
+```sh
+python3 -m unittest -v test_music
+```
 
 ## Save files and troubleshooting
 

@@ -4,6 +4,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox
 from levels import LEVELS
+from music import BackgroundMusic
 
 
 def inside_board(size, cell):
@@ -13,7 +14,11 @@ def inside_board(size, cell):
 
 
 def shortest_path(size, start, goal, walls):
-    """Return a shortest grid route, or None when the exit cannot be reached."""
+    """Return a shortest route including start and goal, or None if blocked.
+
+    size is a positive integer; cells are (row, column) tuples.
+    Each move costs one step. The wall set is not changed.
+    """
     for cell in [start, goal]:
         if not inside_board(size, cell):
             return None
@@ -22,7 +27,7 @@ def shortest_path(size, start, goal, walls):
     waiting = [start]
     previous = {start: None}
     index = 0
-    # index marks the next cell to check; new cells join the end of waiting.
+    # Older discoveries go first.
     while index < len(waiting):
         current = waiting[index]
         index += 1
@@ -39,7 +44,6 @@ def shortest_path(size, start, goal, walls):
         for cell in neighbors:
             if inside_board(size, cell):
                 if cell not in walls and cell not in previous:
-                    # Remember the cell we came from so we can rebuild the route.
                     previous[cell] = current
                     waiting.append(cell)
     return None
@@ -132,14 +136,17 @@ class MazeBoard:
         self.original_steps = len(route) - 1
 
     def all_walls(self):
+        """Return a new set containing the fixed walls and gifts."""
         walls = self.fixed_walls.copy()
         walls.update(self.player_walls)
         return walls
 
     def find_route(self):
+        """Find a shortest route for the current walls."""
         return shortest_path(self.size, self.start, self.goal, self.all_walls())
 
     def toggle_wall(self, cell):
+        """Add or remove one gift; raise ValueError for an illegal edit."""
         if not inside_board(self.size, cell):
             raise ValueError("Click inside the board.")
         if cell == self.start or cell == self.goal or cell in self.fixed_walls:
@@ -157,9 +164,9 @@ class MazeBoard:
         self.changes.append(cell)
 
     def undo(self):
+        """Reverse the last edit, or return False if there is nothing to undo."""
         if len(self.changes) == 0:
             return False
-        # Remove the last added gift, or put back the last removed gift.
         cell = self.changes.pop()
         if cell in self.player_walls:
             self.player_walls.remove(cell)
@@ -168,11 +175,15 @@ class MazeBoard:
         return True
 
     def reset(self):
+        """Clear gifts and undo history."""
         self.player_walls.clear()
         self.changes.clear()
 
     def find_hint(self):
-        """Try one gift in each open cell and keep the largest step increase."""
+        """Return (cell, extra_moves) for the best single added gift.
+
+        Return (None, 0) if none helps. Leave the board and history unchanged.
+        """
         current_steps = len(self.find_route()) - 1
         best_cell = None
         best_gain = 0
@@ -200,16 +211,18 @@ class GameWindow:
     """Draw the board and respond to clicks, buttons, and animation timers."""
 
     CELL = 36
-    BACKGROUND = "#f7f4ed"
+    BACKGROUND = "#811f32"
+    PANEL = "#fff9ef"
 
     def __init__(self, root, score_file=None):
         self.root = root
+        self.music = BackgroundMusic(root)
         if score_file is None:
             score_file = Path(__file__).with_name("scores.txt")
         self.score_file = score_file
         self.best_scores, warning = load_scores(score_file)
         self.level_number = 0
-        self.boards = {}  # Each level number points to its MazeBoard object.
+        self.boards = {}
         self.animation_id = None
         self.running = False
         self.route = []
@@ -235,7 +248,8 @@ class GameWindow:
 
     def load_images(self):
         folder = Path(__file__).with_name("assets")
-        # These dictionaries keep the images alive after this method returns.
+        self.art_images = {}
+        # Keep references so Tkinter keeps displaying the images.
         for mood in ["ready", "running", "win"]:
             try:
                 small = tk.PhotoImage(
@@ -245,81 +259,107 @@ class GameWindow:
                 self.robot_images[mood] = small
                 self.portrait_images[mood] = large
             except tk.TclError:
-                # draw_robot() makes a blue face if these PNGs cannot be loaded.
+                pass
+        for name in ["background", "santa", "run_button"]:
+            try:
+                self.art_images[name] = tk.PhotoImage(
+                    master=self.root, file=folder / f"christmas_{name}.png")
+            except tk.TclError:
                 pass
 
     def build_window(self):
         self.root.title("Trap the Bot - Holiday Edition")
         self.root.configure(bg=self.BACKGROUND)
-        # Mac dark mode can otherwise put white label text on this cream background.
+        self.content = tk.Frame(self.root, bg=self.BACKGROUND)
+        self.content.pack(expand=True)
+        if "background" in self.art_images:
+            for surface in [self.root, self.content]:
+                backdrop = tk.Label(
+                    surface, image=self.art_images["background"], bd=0, bg=self.BACKGROUND)
+                backdrop.place(x=0, y=0, relwidth=1, relheight=1)
+                backdrop.lower()
+        # Keep text readable in macOS dark mode.
         self.root.option_add("*Label.foreground", "#203047")
-        self.root.option_add("*Button.background", self.BACKGROUND)
+        self.root.option_add("*Button.background", self.PANEL)
         self.root.option_add("*Button.disabledForeground", "#888888")
-        self.root.option_add("*Button.highlightBackground", self.BACKGROUND)
-        self.root.option_add("*Menubutton.highlightBackground", self.BACKGROUND)
-        self.root.resizable(False, False)
+        self.root.option_add("*Button.highlightBackground", self.PANEL)
+        self.root.option_add("*Menubutton.highlightBackground", self.PANEL)
+        self.root.resizable(True, True)
+        self.root.minsize(820, 800)
+        self.root.bind("<F11>", self.toggle_fullscreen)
+        self.root.bind("<Escape>", self.leave_fullscreen)
         self.build_header()
-        frame = tk.Frame(self.root, bg=self.BACKGROUND)
+        frame = tk.Frame(self.content, bg=self.PANEL, padx=14, pady=14)
         frame.pack(padx=20, pady=8)
         self.canvas = tk.Canvas(
             frame, width=12 * self.CELL, height=12 * self.CELL,
-            highlightthickness=0, background="white")
+            highlightthickness=1, highlightbackground="#d8cabb", background="white")
         self.canvas.grid(row=0, column=0, sticky="n")
         self.canvas.bind("<Button-1>", self.on_click)
         self.build_controls(frame)
         self.build_footer()
 
     def build_header(self):
+        heading = tk.Frame(self.content, bg=self.BACKGROUND)
+        heading.pack(fill="x", padx=20, pady=(16, 2))
         title_label = tk.Label(
-            self.root, text="Trap the Bot", font=("Arial", 25, "bold"),
-            bg=self.BACKGROUND, fg="#184e45")
-        title_label.pack(pady=(14, 3))
+            heading, text="Trap the Bot", font=("Arial", 29, "bold"),
+            bg=self.BACKGROUND, fg="#fff9ef")
+        title_label.pack(anchor="w")
         intro_label = tk.Label(
-            self.root,
+            heading,
             text="Santa Bot knows the shortest route. Make him work for it.",
-            bg=self.BACKGROUND, fg="#52635d")
-        intro_label.pack()
+            bg=self.BACKGROUND, fg="#f5d9cb", font=("Arial", 11))
+        intro_label.pack(anchor="w", pady=(0, 8))
         level_label = tk.Label(
-            self.root, textvariable=self.level_text,
-            font=("Arial", 12, "bold"), bg=self.BACKGROUND)
-        level_label.pack(pady=(10, 4))
+            heading, textvariable=self.level_text,
+            font=("Arial", 11, "bold"), bg=self.BACKGROUND, fg="#f7d690")
+        level_label.pack(anchor="w")
 
     def build_controls(self, frame):
-        controls = tk.Frame(frame, bg=self.BACKGROUND)
+        controls = tk.Frame(frame, bg=self.PANEL)
         controls.grid(row=0, column=1, padx=(20, 0), sticky="n")
-        self.portrait = tk.Label(controls, bg=self.BACKGROUND, text="Santa Bot")
-        self.portrait.pack(pady=(0, 3))
+        self.portrait = tk.Label(controls, bg=self.PANEL, text="Santa Bot")
+        self.portrait.pack()
         for variable in [self.wall_text, self.goal_text, self.best_text]:
             info_label = tk.Label(
-                controls, textvariable=variable, bg=self.BACKGROUND,
+                controls, textvariable=variable, bg=self.PANEL,
                 anchor="w", font=("Arial", 11))
-            info_label.pack(fill="x", pady=2)
+            info_label.pack(fill="x", pady=1)
         score_label = tk.Label(
             controls, textvariable=self.result_text, justify="left",
-            width=28, height=3, anchor="w", bg=self.BACKGROUND)
-        score_label.pack(pady=(7, 8))
+            width=28, height=3, anchor="w", bg="#e5eee7", fg="#184e45",
+            font=("Arial", 11, "bold"), padx=8, pady=5)
+        score_label.pack(fill="x", pady=6)
         self.build_buttons(controls)
         speed_label = tk.Label(
-            controls, text="Robot speed", bg=self.BACKGROUND)
-        speed_label.pack(pady=(7, 0))
+            controls, text="Robot speed", bg=self.PANEL, font=("Arial", 10))
+        speed_label.pack(pady=(3, 0))
         speed_menu = tk.OptionMenu(
             controls, self.speed, "Slow", "Normal", "Fast")
+        speed_menu.configure(bg=self.PANEL, fg="#203047")
         speed_menu.pack(fill="x")
         legend_label = tk.Label(
             controls,
             text="S: start   E: exit\nGray: fixed wall\nOrange gift: your wall\n"
-                 "Pale blue: visited route\nYellow outline: hint",
-            justify="left", bg=self.BACKGROUND, font=("Arial", 10))
-        legend_label.pack(anchor="w", pady=9)
+                 "Pale blue: visited route\nGold outline: hint",
+            justify="left", bg=self.PANEL, fg="#52635d", font=("Arial", 9))
+        legend_label.pack(anchor="w", pady=5)
         help_button = tk.Button(
             controls, text="How to Play", command=self.show_help)
         help_button.pack(fill="x")
 
     def build_buttons(self, controls):
-        buttons = tk.Frame(controls, bg=self.BACKGROUND)
+        buttons = tk.Frame(controls, bg=self.PANEL)
         buttons.pack(fill="x")
         self.run_button = tk.Button(
-            buttons, text="Run Bot", width=12, command=self.on_run)
+            buttons, text="Run Bot", width=12, command=self.on_run,
+            font=("Arial", 11, "bold"), bg=self.PANEL, fg="#184e45",
+            activebackground="#236257", activeforeground="#fff9ef", relief="flat", bd=0)
+        if "run_button" in self.art_images:
+            self.run_button.configure(
+                image=self.art_images["run_button"], compound="center",
+                width=132, height=28, fg="#fff9ef")
         self.run_button.grid(row=0, column=0, padx=2, pady=3)
         reset_button = tk.Button(
             buttons, text="Reset Board", width=12, command=self.on_reset)
@@ -332,18 +372,37 @@ class GameWindow:
         self.hint_button.grid(row=1, column=1, padx=2, pady=3)
 
     def build_footer(self):
-        navigation = tk.Frame(self.root, bg=self.BACKGROUND)
-        navigation.pack(pady=5)
+        footer = tk.Frame(self.content, bg=self.PANEL, padx=14, pady=8)
+        footer.pack(fill="x", padx=20, pady=(2, 16))
+        navigation = tk.Frame(footer, bg=self.PANEL)
+        navigation.grid(row=0, column=0, sticky="w", pady=(5, 0))
         self.previous_button = tk.Button(
             navigation, text="Previous Level", command=self.previous_level)
         self.previous_button.pack(side="left", padx=8)
         self.next_button = tk.Button(
             navigation, text="Next Level", command=self.next_level)
         self.next_button.pack(side="left", padx=8)
+        fullscreen_button = tk.Button(
+            navigation, text="Full Screen", command=self.toggle_fullscreen)
+        fullscreen_button.pack(side="left", padx=8)
+        music_button = tk.Button(
+            navigation, textvariable=self.music.label, command=self.music.toggle)
+        music_button.pack(side="left", padx=8)
         message_label = tk.Label(
-            self.root, textvariable=self.message, bg=self.BACKGROUND,
-            wraplength=700, height=3, fg="#184e45")
-        message_label.pack(padx=15, pady=(2, 10))
+            footer, textvariable=self.message, bg=self.PANEL,
+            wraplength=560, height=3, fg="#184e45", justify="left", anchor="w")
+        message_label.grid(row=1, column=0, sticky="w", padx=8)
+        if "santa" in self.art_images:
+            santa = tk.Label(footer, image=self.art_images["santa"], bg=self.PANEL)
+            santa.grid(row=0, column=1, rowspan=2, sticky="se", padx=(18, 0))
+        footer.columnconfigure(0, weight=1)
+
+    def toggle_fullscreen(self, event=None):
+        fullscreen = self.root.attributes("-fullscreen")
+        self.root.attributes("-fullscreen", not fullscreen)
+
+    def leave_fullscreen(self, event=None):
+        self.root.attributes("-fullscreen", False)
 
     def load_level(self, number):
         if not level_unlocked(number, self.best_scores):
@@ -393,12 +452,14 @@ class GameWindow:
 
     def draw_cell(self, row, col, trail):
         cell = (row, col)
-        color = "#ffffff"
+        color = "#fffdf7"
+        if (row + col) % 2 == 1:
+            color = "#f7f2e7"
         text = ""
         if cell in trail:
             color = "#d6edf8"
         if cell in self.board.fixed_walls:
-            color = "#8290a3"
+            color = "#8898a4"
         if cell in self.board.player_walls:
             color = "#eda64b"
         if cell == self.board.start:
@@ -409,12 +470,23 @@ class GameWindow:
         x = col * self.CELL
         y = row * self.CELL
         self.canvas.create_rectangle(
-            x, y, x + self.CELL, y + self.CELL, fill=color, outline="#d5dce5")
+            x, y, x + self.CELL, y + self.CELL, fill=color, outline="#e2dace")
+        if cell in self.board.fixed_walls:
+            self.canvas.create_line(
+                x + 3, y + 4, x + 33, y + 4, fill="#edf1f1", width=3)
+            self.canvas.create_line(
+                x + 33, y + 7, x + 33, y + 33, fill="#70818e", width=2)
         if cell in self.board.player_walls:
+            self.canvas.create_rectangle(
+                x + 4, y + 5, x + 31, y + 32, fill="#e99a3d", outline="#c77b2b")
             self.canvas.create_line(
                 x + 18, y + 2, x + 18, y + 34, fill="#fff1cf", width=3)
             self.canvas.create_line(
                 x + 2, y + 15, x + 34, y + 15, fill="#fff1cf", width=3)
+            self.canvas.create_oval(
+                x + 9, y + 5, x + 18, y + 13, outline="#fff1cf", width=2)
+            self.canvas.create_oval(
+                x + 18, y + 5, x + 27, y + 13, outline="#fff1cf", width=2)
         if text:
             self.canvas.create_text(
                 x + 18, y + 18, text=text,
@@ -585,12 +657,14 @@ class GameWindow:
 
     def close(self):
         self.stop_animation()
+        self.music.stop()
         self.root.destroy()
 
 
 def main():
     root = tk.Tk()
-    GameWindow(root)
+    game = GameWindow(root)
+    game.music.start()
     root.mainloop()
 
 

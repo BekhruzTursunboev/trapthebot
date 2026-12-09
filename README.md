@@ -21,7 +21,10 @@ python3 trap_the_bot.py
 ```
 
 On Windows, use `python trap_the_bot.py` if that is your Python command.
-Keep `levels.py` and `assets/` beside the main file.
+Keep `levels.py`, `music.py`, and `assets/` beside the main file.
+Use **Full Screen** or **F11** for the showcase. Press **Esc** to return to the window.
+On macOS, quiet background music starts automatically. Use **Music: on/off**
+to mute it. Other systems can play the game silently.
 [Full setup and verification instructions](REPLICATION.md).
 
 ## Play
@@ -63,13 +66,16 @@ The bot moves horizontally or vertically, with every move costing one step.
 Small methods separate the header, controls, navigation, grid cells, and robot.
 The code uses the functions, classes, loops, containers, and Tkinter callbacks
 used in class, including f-strings for display text.
+The optional audio helper uses the standard library to launch macOS's player.
+The three runtime files contain 705 nonblank lines of code, excluding
+comments and docstrings. Test code is separate.
 
 ```sh
 python3 -m unittest -v
 ```
 
-The 27 tests cover routes, invalid moves, hints, saved scores, mouse bindings,
-timer cancellation, level progress, and score previews.
+The 33 tests cover routes, invalid moves, hints, saved scores, mouse bindings,
+timer cancellation, level progress, score previews, and music controls.
 See [the code guide](CODE_GUIDE.md) for the algorithm and each method.
 The [syntax walkthrough](READING_THE_CODE.md) explains the individual Python
 expressions and Tkinter options.
@@ -77,11 +83,14 @@ expressions and Tkinter options.
 ## Documentation and demo
 
 - [Replication Instructions](REPLICATION.md)
+- [AI use and external resources](RESOURCES.md)
 - [Demo plan and speaking notes](demo/DEMO_SCRIPT.md)
 - [Demo slides](demo/Trap_the_Bot_Demo.pptx) and [PDF backup](demo/Trap_the_Bot_Demo.pdf)
+- [Print-ready demo table pack](demo/booth/PRINT_THIS_Demo_Table_Pack.pdf) and [printing guide](demo/booth/PRINT_GUIDE.txt)
 
 ## AI help
 
 I used OpenAI Codex to brainstorm the algorithm, research Tkinter, help write
 and simplify the code, debug problems, and write and review tests and documentation.
-I also used AI image generation for the robot faces and cover illustration.
+I also used AI image generation for the robot faces, cover illustration, and printed artwork.
+The separate disclosure above gives the tools, resources, and asset details.
