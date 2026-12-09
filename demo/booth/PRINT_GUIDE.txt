@@ -1,0 +1,47 @@
+TRAP THE BOT - DEMO FAIR PRINT PACK
+
+These are finished display and takeaway pages. There are no written exercises.
+
+PRINT SINGLE-SIDED ON A4
+1 Main poster: one copy behind the laptop.
+2 Live leaderboard: one copy and a pen for real completed visitor rounds.
+3 Takeaway handouts: optional, two per sheet. Cut on the center line.
+4 Table sign: landscape, one copy. Fold on the center line into an A-frame.
+5 Program flow: the application, classes, route function and data files.
+6 BFS walkthrough: all queue states are filled and explained beside actual code.
+7 Real maze comparison: one gift changes 22 moves to 26, giving four extra steps.
+8 Mouse coordinates: a completed example maps X=54, Y=90 to cell (2,1).
+9 Parent links: the complete reverse trace and returned route.
+10 Route choice: A is checked first, but B's route wins in four moves rather than six.
+11 Hint comparison: three real trials, with the exact greater-than comparison.
+12 Run and unlock: completed runs, best scores, saving and level requirements.
+
+FOR A SMALL TABLE
+Display pages 1, 4 and 5. Keep pages 6, 7 and 10 beside the laptop to explain
+when someone asks. Keep the others as optional explanations. You do not need
+to display or present all pages at once.
+
+Use Actual Size / 100%, A4, with automatic portrait/landscape orientation.
+If the printer clips an edge, use Fit to printable area. The table sign has
+one upside-down face so both sides read correctly when folded.
+
+THE INTERACTION
+Invite someone to place one gift in the real game. Show the before-and-after
+route. If they want to know how it works, point to one next cell and ask what
+they expect, then immediately show and explain the next state. No writing is
+needed. Keep the finished diagrams visible as you explain.
+
+A FAIR LEADERBOARD ROUND
+Level 1, five gifts, 90 seconds to edit, no Hint in ranked rounds. Then Run Bot.
+Record Extra steps from that completed run, not a previous visitor's saved Best.
+Reset before the next player. Tied scores share a rank. Keep entries real.
+
+THE QR CODE
+It opens the public GitHub source and setup instructions. Visitors play the
+Tkinter game on the laptop. It is not a phone-browser version of the game.
+
+CODE CAPTURES
+The code pictures are screenshots rendered from exact project source excerpts,
+with original line numbers. Green highlights identify the lines being explained.
+Comment lines may be omitted. They are not AI-generated pictures of code.
+The source file itself is unchanged. Capture details are in ../code-captures/README.md.
