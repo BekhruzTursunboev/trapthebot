@@ -1,4 +1,4 @@
-"""The three fixed levels. A # is a wall and a dot is an empty cell."""
+"""Level maps: # is a wall and . is an empty cell."""
 
 LEVELS = [
     {

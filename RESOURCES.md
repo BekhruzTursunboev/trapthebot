@@ -2,46 +2,32 @@
 
 Bekhruz Tursunbaev, INFOSCI 102. Project: Trap the Bot.
 
-I chose this project and presented it at the class showcase on December 9,
-2026. I asked for the Christmas theme, red textured background, standing
-Santa, quiet bell music, and full-screen controls. I also asked to keep the
-game rules unchanged while improving its appearance.
+I used Codex to explore Tkinter and work out how to organize the game. It
+also helped with code, debugging, tests, and notes. For the interface, the
+research covered Canvas, PhotoImage, mouse events, and timers. The exact
+model version was not recorded.
 
-## AI assistance
+I used OpenAI image generation for the robot faces, Santa, backgrounds, and
+showcase artwork. The tool did not provide a model name.
 
-- **OpenAI Codex:** exploring Canvas drawing, PhotoImage, mouse coordinates,
-  and Tkinter timers; planning the separation between the board rules and
-  the window; Python implementation and cleanup, debugging, tests, and
-  project notes.
-  The specific model version was not recorded in the project history.
-- **OpenAI image generation:** robot expressions, Christmas backgrounds,
-  Santa illustrations, and presentation artwork. The tool did not expose
-  its model name. The images are included with the project.
+## Sources
 
-The game does not contact an AI service when it runs. The route search is
-ordinary Python breadth-first search. Artwork prompts and preparation notes
-are in [assets/GRAPHICS.md](assets/GRAPHICS.md),
-[assets/README.md](assets/README.md), and [demo/ARTWORK.md](demo/ARTWORK.md).
+- **INFOSCI 102 lectures:** classes, helper functions, exceptions, Tkinter,
+  image handling, and animation timers.
+- **Python documentation:** [Tkinter](https://docs.python.org/3/library/tkinter.html)
+  for the interface and [subprocess](https://docs.python.org/3/library/subprocess.html)
+  for the optional Mac music player.
+- **[Earshot](https://github.com/Leonxlnx/earshot):** the bell note used for the
+  Jingle Bells music.
+- **[Library of Congress](https://www.loc.gov/item/2023812429/):** the historical
+  Jingle Bells score. The included audio is a new bell-tone arrangement.
+- **[Pillow](https://pillow.readthedocs.io/), [NumPy](https://numpy.org/), and
+  [FFmpeg](https://ffmpeg.org/):** tools used to prepare the images and audio.
 
-## Course materials and other resources
+All images and audio are included. These preparation tools and AI services
+are not needed to play.
 
-- INFOSCI 102 lecture examples informed the use of classes, Tkinter widgets
-  and events, animation timers, image references, exceptions, and small
-  helper functions. The program design material also informed the short
-  function specifications and tests.
-- [Python Tkinter documentation](https://docs.python.org/3/library/tkinter.html):
-  widget, image, event, and timer APIs.
-- [Python subprocess documentation](https://docs.python.org/3/library/subprocess.html):
-  starting and stopping the optional macOS audio player without waiting for
-  the whole song to finish.
-- [Earshot](https://github.com/Leonxlnx/earshot): generated the glockenspiel
-  note used to render the instrumental music. Earshot runs locally; it is
-  not needed to play the supplied WAV file.
-- [The One Horse Open Sleigh, Library of Congress](https://www.loc.gov/item/2023812429/):
-  historical source for the Jingle Bells melody. The included bell-tone
-  arrangement was rendered for this project. No commercial recording was used.
-
-[Pillow](https://pillow.readthedocs.io/), [NumPy](https://numpy.org/), and
-[FFmpeg](https://ffmpeg.org/) were used while preparing images and audio. Their
-outputs are bundled, so players do not need those tools. Details of the
-music arrangement are in [assets/MUSIC.md](assets/MUSIC.md).
+Image details are in [GRAPHICS.md](assets/GRAPHICS.md),
+[the original artwork notes](assets/README.md), and
+[the demo artwork notes](demo/ARTWORK.md).
+Music details are in [MUSIC.md](assets/MUSIC.md).

@@ -1,8 +1,7 @@
 # Trap the Bot: code guide
 
-Read `levels.py` first, then the free functions, then `MazeBoard`, then
-`GameWindow`. The walkthrough also explains the extra library calls in the tests.
-For individual symbols and Tkinter options, use
+Read `levels.py`, then the functions, `MazeBoard`, and `GameWindow`.
+For Python syntax and Tkinter options, see
 [Reading the Python line by line](READING_THE_CODE.md).
 
 ## Main logic in human language

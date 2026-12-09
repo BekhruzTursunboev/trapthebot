@@ -14,8 +14,8 @@ Verified on December 9, 2026:
 | Tk | 9.0.4 |
 | Packages outside the standard library | None |
 
-No GPU is needed. Other operating systems and Python/Tk versions have not
-been tested for this submission. A graphical desktop is required.
+The game was tested on the Mac setup above. Windows and Linux are untested.
+You need a desktop to open the window.
 
 ## 1. Check Python and Tkinter
 
@@ -24,10 +24,8 @@ python3 --version
 python3 -c "import tkinter as tk; root = tk.Tk(); print(root.tk.call('info', 'patchlevel')); root.destroy()"
 ```
 
-The tested setup prints Python 3.14.7 and Tk 9.0.4. No third-party package
-installation is needed: the game uses `pathlib`, `tkinter`, `shutil`,
-`subprocess`, and its own `levels.py` and `music.py`.
-The tests also use the standard library.
+Expected: Python 3.14.7 and Tk 9.0.4 on the tested setup.
+The game and tests use Python's standard library, so no pip packages are needed.
 Music playback uses the macOS built-in `afplay` command. If it is unavailable,
 the game remains playable without music.
 

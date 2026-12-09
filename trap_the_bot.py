@@ -1,4 +1,4 @@
-"""Trap the Bot: place walls, keep an escape route, and force a detour."""
+"""Trap the Bot: a Christmas maze puzzle."""
 
 from pathlib import Path
 import tkinter as tk
@@ -8,16 +8,16 @@ from music import BackgroundMusic
 
 
 def inside_board(size, cell):
-    """Check that the row and column are both inside the grid."""
+    """Return True if the cell is inside the grid."""
     row, col = cell
     return 0 <= row < size and 0 <= col < size
 
 
 def shortest_path(size, start, goal, walls):
-    """Return a shortest route including start and goal, or None if blocked.
-
+    """Find a shortest route from start to goal.
     size is a positive integer; cells are (row, column) tuples.
-    Each move costs one step. The wall set is not changed.
+    Each move costs one step. Leave the wall set unchanged.
+    Return the route as a list, or None if no route exists.
     """
     for cell in [start, goal]:
         if not inside_board(size, cell):
@@ -27,7 +27,7 @@ def shortest_path(size, start, goal, walls):
     waiting = [start]
     previous = {start: None}
     index = 0
-    # Older discoveries go first.
+    # Check cells in discovery order.
     while index < len(waiting):
         current = waiting[index]
         index += 1
@@ -50,7 +50,7 @@ def shortest_path(size, start, goal, walls):
 
 
 def make_board(level_number):
-    """Read the level's # and . map and create its MazeBoard."""
+    """Build a board from a level map."""
     if level_number < 0 or level_number >= len(LEVELS):
         raise ValueError("That level does not exist.")
     level = LEVELS[level_number]
@@ -69,7 +69,7 @@ def make_board(level_number):
 
 
 def level_unlocked(level_number, best_scores):
-    """All earlier levels must be passed before this level can be played."""
+    """Check that all earlier level targets have been met."""
     if level_number < 0 or level_number >= len(LEVELS):
         return False
     for index in range(level_number):
@@ -79,7 +79,7 @@ def level_unlocked(level_number, best_scores):
 
 
 def load_scores(filename):
-    """Read one best score per line. -1 means the level has not been played."""
+    """Read best scores. -1 means a level is unplayed."""
     empty_scores = [-1] * len(LEVELS)
     try:
         with open(filename, "r") as file:
@@ -100,7 +100,7 @@ def load_scores(filename):
 
 
 def save_scores(filename, scores):
-    """Write one score per line; return False if the file cannot be written."""
+    """Save best scores. Return False if saving fails."""
     try:
         with open(filename, "w") as file:
             for score in scores:
@@ -111,7 +111,7 @@ def save_scores(filename, scores):
 
 
 class MazeBoard:
-    """Store walls, check gift placements, and find escape routes."""
+    """Store walls and apply the game rules."""
 
     def __init__(self, size=12, fixed_walls=None, wall_limit=10):
         if type(size) is not int or size < 2 or size > 30:
@@ -136,17 +136,17 @@ class MazeBoard:
         self.original_steps = len(route) - 1
 
     def all_walls(self):
-        """Return a new set containing the fixed walls and gifts."""
+        """Return a copy of all fixed walls and gifts."""
         walls = self.fixed_walls.copy()
         walls.update(self.player_walls)
         return walls
 
     def find_route(self):
-        """Find a shortest route for the current walls."""
+        """Find a shortest route on this board."""
         return shortest_path(self.size, self.start, self.goal, self.all_walls())
 
     def toggle_wall(self, cell):
-        """Add or remove one gift; raise ValueError for an illegal edit."""
+        """Toggle a gift. Raise ValueError if the edit is not allowed."""
         if not inside_board(self.size, cell):
             raise ValueError("Click inside the board.")
         if cell == self.start or cell == self.goal or cell in self.fixed_walls:
@@ -164,7 +164,7 @@ class MazeBoard:
         self.changes.append(cell)
 
     def undo(self):
-        """Reverse the last edit, or return False if there is nothing to undo."""
+        """Undo the last edit. Return False if no edits remain."""
         if len(self.changes) == 0:
             return False
         cell = self.changes.pop()
@@ -175,14 +175,14 @@ class MazeBoard:
         return True
 
     def reset(self):
-        """Clear gifts and undo history."""
+        """Remove gifts and clear undo history."""
         self.player_walls.clear()
         self.changes.clear()
 
     def find_hint(self):
-        """Return (cell, extra_moves) for the best single added gift.
-
-        Return (None, 0) if none helps. Leave the board and history unchanged.
+        """Suggest the single gift that adds the most moves.
+        Return (cell, extra_moves), or (None, 0) if none helps.
+        Keep the board and undo history unchanged.
         """
         current_steps = len(self.find_route()) - 1
         best_cell = None
@@ -208,7 +208,7 @@ class MazeBoard:
 
 
 class GameWindow:
-    """Draw the board and respond to clicks, buttons, and animation timers."""
+    """Draw the game and handle player actions."""
 
     CELL = 36
     BACKGROUND = "#811f32"
@@ -249,7 +249,7 @@ class GameWindow:
     def load_images(self):
         folder = Path(__file__).with_name("assets")
         self.art_images = {}
-        # Keep references so Tkinter keeps displaying the images.
+        # Keep the images alive for Tkinter.
         for mood in ["ready", "running", "win"]:
             try:
                 small = tk.PhotoImage(
@@ -278,7 +278,7 @@ class GameWindow:
                     surface, image=self.art_images["background"], bd=0, bg=self.BACKGROUND)
                 backdrop.place(x=0, y=0, relwidth=1, relheight=1)
                 backdrop.lower()
-        # Keep text readable in macOS dark mode.
+        # Use dark text in macOS dark mode.
         self.root.option_add("*Label.foreground", "#203047")
         self.root.option_add("*Button.background", self.PANEL)
         self.root.option_add("*Button.disabledForeground", "#888888")
@@ -430,7 +430,7 @@ class GameWindow:
         self.show_score()
 
     def show_score(self):
-        """Display route lengths and extra steps without saving a best score."""
+        """Update the score preview without saving it."""
         steps = len(self.board.find_route()) - 1
         extra = steps - self.board.original_steps
         summary = f"Original: {self.board.original_steps} steps\n"

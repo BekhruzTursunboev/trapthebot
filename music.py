@@ -1,4 +1,4 @@
-"""Play the background loop without blocking the Tkinter window."""
+"""Play background music without blocking the window."""
 
 from pathlib import Path
 import shutil
@@ -7,7 +7,7 @@ import tkinter as tk
 
 
 class BackgroundMusic:
-    """Keep the optional macOS music player separate from the game rules."""
+    """Control the optional Mac music player."""
 
     def __init__(self, root):
         self.root = root
