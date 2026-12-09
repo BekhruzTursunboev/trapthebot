@@ -1,9 +1,9 @@
 # Trap the Bot
 
-**Bekhruz Tursunbaev · INFOSCI 102 · Holiday Edition**
+By Bekhruz Tursunbaev, INFOSCI 102.
 
-Trap the Bot is a Python puzzle game for classmates who want a quick strategy
-challenge. Place gift walls to make Santa Bot take a longer route to the exit.
+Trap the Bot is the Christmas puzzle game I prepared for classmates to try
+at my INFOSCI 102 showcase. Place gift walls to make Santa Bot take a longer route to the exit.
 The bot always follows a shortest route, so your walls have to create a real
 detour. You have a limited number of gifts and must leave the exit reachable.
 Three levels, hints, undo, and saved best scores let you keep trying new layouts.
@@ -36,6 +36,10 @@ to mute it. Other systems can play the game silently.
 
 Score = current shortest-route steps − original shortest-route steps.
 For example, a change from 22 to 26 steps earns 4 points.
+
+For a quick check on a fresh Level 1 board, place one gift at row 9, column 7,
+counting from one. The preview changes from 22 to 26 moves. Finish **Run Bot**
+to record the four extra steps and unlock Level 2.
 
 Gray walls, the start, and the exit are fixed. A gift that blocks every route
 is rejected. **Undo** reverses your last edit. **Reset Board** stops the bot
@@ -90,7 +94,7 @@ expressions and Tkinter options.
 
 ## AI help
 
-I used OpenAI Codex to brainstorm the algorithm, research Tkinter, help write
-and simplify the code, debug problems, and write and review tests and documentation.
-I also used AI image generation for the robot faces, cover illustration, and printed artwork.
-The separate disclosure above gives the tools, resources, and asset details.
+I used Codex to explore Tkinter's Canvas, PhotoImage, mouse events, and timers,
+and to plan the program structure. It also helped with Python implementation,
+debugging, tests, and documentation. AI image generation made the robot faces,
+Santa, backgrounds, and showcase artwork. [Details and sources](RESOURCES.md).

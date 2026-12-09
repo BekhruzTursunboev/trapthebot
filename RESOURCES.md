@@ -1,12 +1,18 @@
 # AI Use and External Resources Disclosure
 
-I chose Trap the Bot as my project, requested the holiday theme and interface
-changes, and demonstrated and explained the game during the showcase.
+Bekhruz Tursunbaev, INFOSCI 102. Project: Trap the Bot.
+
+I chose this project and presented it at the class showcase on December 9,
+2026. I asked for the Christmas theme, red textured background, standing
+Santa, quiet bell music, and full-screen controls. I also asked to keep the
+game rules unchanged while improving its appearance.
 
 ## AI assistance
 
-- **OpenAI Codex:** Tkinter research, system design, assistance writing and
-  simplifying code, debugging, tests, documentation, and demo preparation.
+- **OpenAI Codex:** exploring Canvas drawing, PhotoImage, mouse coordinates,
+  and Tkinter timers; planning the separation between the board rules and
+  the window; Python implementation and cleanup, debugging, tests, and
+  project notes.
   The specific model version was not recorded in the project history.
 - **OpenAI image generation:** robot expressions, Christmas backgrounds,
   Santa illustrations, and presentation artwork. The tool did not expose
