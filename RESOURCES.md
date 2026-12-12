@@ -2,13 +2,14 @@
 
 Bekhruz Tursunbaev, INFOSCI 102. Project: Trap the Bot.
 
-I used Codex to explore Tkinter and work out how to organize the game. It
-also helped with debuggin, tests, and notes for exaplaining the BFS alggorithm to the audience to make sure its interactive. For the interface, the
-research covered Canvas, PhotoImage, mouse events, and timers. The exact
-model was sol 6.2.
+I used Codex for algorithm brainstorming, Tkinter research, program structure,
+coding help, debugging, tests, and explanatory notes. I used OpenAI image
+generation for the robot faces, Santa, backgrounds, and showcase artwork.
 
-I used OpenAI image generation for the robot faces, Santa, backgrounds, and
-showcase artwork. The tool did not provide a model name.
+The Tkinter research covered Canvas, PhotoImage, mouse events, and timers.
+The recorded Codex model name was sol 6.2. The image tool did not provide a
+model name. Codex also helped prepare the images and bell-tone audio with
+the tools listed below.
 
 ## Sources
 
@@ -31,3 +32,5 @@ Image details are in [GRAPHICS.md](assets/GRAPHICS.md),
 [the original artwork notes](assets/README.md), and
 [the demo artwork notes](demo/ARTWORK.md).
 Music details are in [MUSIC.md](assets/MUSIC.md).
+
+[Back to the project](README.md)

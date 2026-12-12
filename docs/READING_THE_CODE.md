@@ -1,6 +1,7 @@
 # Reading the Python line by line
 
-Use this beside `trap_the_bot.py` and `levels.py`. `CODE_GUIDE.md` explains
+Use this beside [trap_the_bot.py](../trap_the_bot.py) and
+[levels.py](../levels.py). The [code guide](CODE_GUIDE.md) explains
 what each function does. This file explains the syntax and library calls
 inside those functions. Blank lines separate related pieces of code.
 
@@ -128,7 +129,8 @@ the constructor creates a fresh set. `type(size) is not int` rejects a board
 size that is not an integer. `True` and `False` represent yes/no results.
 
 `GameWindow.CELL` is 36, the width and height of a cell in Tkinter coordinates.
-`BACKGROUND` is a hexadecimal color. `#f7f4ed` gives the window its cream color.
+`BACKGROUND` is a hexadecimal color. `#811f32` gives the window its red color;
+`PANEL` uses `#fff9ef` for cream panels.
 These values are written once on the class and read through `self`.
 
 ## Invalid moves and files
@@ -209,8 +211,8 @@ inside the parent frame it receives.
 | `justify="left"` | Align separate text lines with each other on the left. |
 | Label `width=28`, `height=3` | Reserve space measured in text characters and lines. |
 | Canvas `width=12 * self.CELL` | Reserve 432 drawing units for 12 columns. |
-| `wraplength=700` | Wrap a long feedback message after about 700 units. |
-| `highlightthickness=0` | Remove the canvas focus border. |
+| `wraplength=560` | Wrap a long feedback message after about 560 units. |
+| `highlightthickness=1` | Give the canvas a thin border. |
 | `.configure(state="disabled")` | Prevent a button from being pressed. |
 | `.configure(image=..., text="")` | Show the robot portrait without label text. |
 
@@ -245,7 +247,9 @@ Tkinter supplies an `event` with coordinates relative to the canvas.
 `command=self.on_run` passes a method to call later. The lack of parentheses
 matters. `command=self.on_run()` would call it while building the button.
 `root.protocol("WM_DELETE_WINDOW", self.close)` uses the same idea for the
-window's close button. `resizable(False, False)` prevents resizing both axes.
+window's close button. `resizable(True, True)` allows resizing both axes.
+The full-screen button and F11 toggle `root.attributes("-fullscreen", ...)`;
+Esc sets it to `False`.
 
 ## Drawing coordinates
 
@@ -319,3 +323,5 @@ that ID should no longer refer to a pending timer.
 controls and board. `root.mainloop()` waits for user events. `root.destroy()`
 closes it. The `if __name__ == "__main__"` check starts the game when this
 file is run directly, but not when another file imports its functions for tests.
+
+[Back to the project](../README.md)

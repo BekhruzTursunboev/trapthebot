@@ -1,6 +1,7 @@
 # Trap the Bot: code guide
 
-Read `levels.py`, then the functions, `MazeBoard`, and `GameWindow`.
+Read [levels.py](../levels.py), then the functions, `MazeBoard`, and
+`GameWindow` in [trap_the_bot.py](../trap_the_bot.py).
 For Python syntax and Tkinter options, see
 [Reading the Python line by line](READING_THE_CODE.md).
 
@@ -127,7 +128,8 @@ the corresponding label when `.set(...)` is called.
 | `build_header` | Create the title, short introduction, and level heading. |
 | `build_controls` | Create the side panel with portrait, scores, buttons, speed menu, legend, and help. |
 | `build_buttons` | Create and place Run, Reset, Undo, and Hint. |
-| `build_footer` | Create the level navigation and feedback message. |
+| `build_footer` | Create level navigation, full-screen and music buttons, feedback, and Santa artwork. |
+| `toggle_fullscreen`, `leave_fullscreen` | Toggle full screen or return to the normal window. |
 | `load_level` | Check unlock status, cancel an old run, create a board on its first visit or reuse it later, clear the route preview, update the display. |
 | `clear_preview` | Clear the displayed route and hint, put the bot at the start, restore the ready face, and show the score preview. |
 | `show_score` | Find the current shortest route and show original, current, and extra steps. This does not record a best score. |
@@ -145,7 +147,7 @@ the corresponding label when `.set(...)` is called.
 | `on_hint` | Ignore requests during a run; otherwise ask the board for a hint and explain the result. |
 | `previous_level`, `next_level` | Ask `load_level` for the neighboring level. |
 | `show_help` | Display the rules in a small message box. |
-| `close` | Cancel animation and destroy the window. |
+| `close` | Cancel animation, stop music, and destroy the window. |
 
 ### Turning a click into a cell
 
@@ -190,8 +192,8 @@ the program discards those layouts. Only the best score list is saved to disk.
 
 ### Starting the program
 
-`main()` creates the Tk root window, creates a `GameWindow`, and starts
-`root.mainloop()`, which waits for events. The final `if __name__ == "__main__"`
+`main()` creates the Tk root window, creates a `GameWindow`, starts optional
+music, and calls `root.mainloop()`, which waits for events. The final `if __name__ == "__main__"`
 check starts the game when the file is run directly. Importing it in tests
 does not launch a game automatically.
 
@@ -229,3 +231,5 @@ the window. They do not change walls, routes, scores, or saved progress.
 as a separate process and uses a Tkinter timer to check when the track ends.
 The Music button stops that process and cancels the timer. If the player
 fails, the music turns off and the game stays playable.
+
+[Back to the project](../README.md)

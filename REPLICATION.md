@@ -130,3 +130,5 @@ for the intended holiday appearance.
 The `demo` folder is optional and is not imported by the game. PowerPoint
 and PDF copies of the presentation are provided. The generated pictures are
 included, so their generation tools and Pillow are not gameplay dependencies.
+
+[Back to the project](README.md) · [AI disclosure and sources](RESOURCES.md)

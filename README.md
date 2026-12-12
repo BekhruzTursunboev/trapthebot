@@ -2,75 +2,85 @@
 
 By Bekhruz Tursunbaev, INFOSCI 102.
 
-For this project, I wanted a game classmates could try quickly and replay to
-beat their score. In Trap the Bot, players place gift walls to make Santa
-Bot take a longer route to the exit. The exit has to stay open. I used a
-Christmas theme for the showcase.
+I wanted a game classmates could try quickly and replay to beat their score.
+Players place gift walls to make Santa Bot take a longer route to the exit.
+The exit has to stay open. I chose a Christmas theme for the showcase.
 
-![Trap the Bot game window](showcase.png)
+## Start here
 
-## Run the game
+| What you need | File |
+| --- | --- |
+| Setup, tested versions, and a complete example | [Replication Instructions](REPLICATION.md) |
+| AI contributions and outside sources | [AI Use and External Resources Disclosure](RESOURCES.md) |
+| Algorithm and class explanations | [Code guide](docs/CODE_GUIDE.md) |
+| Slides, handouts, and demo notes | [Demo materials](demo/README.md) |
 
-Download and extract the ZIP. Open a terminal in the project folder and run:
+## Run
+
+Download and extract the repository ZIP. Open a terminal in that folder:
 
 ```sh
 python3 trap_the_bot.py
 ```
 
-You need Python 3 with Tkinter. No extra Python packages or internet connection
-are needed. Keep the Python files and `assets` folder together.
-See [setup instructions](REPLICATION.md) if you need help.
+You need desktop Python 3 with Tkinter. No pip packages or internet connection
+are needed. Keep the Python files and `assets/` together. The tested setup
+and troubleshooting steps are in [REPLICATION.md](REPLICATION.md).
 
-## How to play
+![Trap the Bot game window](showcase.png)
 
-1. Click an empty cell to add a gift. Click the gift again to remove it.
+## Play
+
+1. Click an empty cell to add a gift; click it again to remove it.
 2. Check **Extra steps** to see whether the gift helped.
 3. Press **Run Bot** and let the bot reach the exit.
 4. Meet the target to unlock the next level.
 
-Your score is the extra moves compared with the original shortest route.
-For example, one gift at row 9, column 7 on Level 1 changes 22 moves to 26.
-That gives **4 extra steps**. The score preview alone does not unlock a level.
+Score = current shortest route minus the original shortest route, in moves.
+On Level 1, a gift at row 9, column 7 changes 22 moves to 26: **4 extra steps**.
+The preview does not save a score or unlock a level; a completed run does.
 
-| Level | Gifts | Target extra steps |
+| Level | Gift limit | Target extra steps |
 | --- | ---: | ---: |
 | First Detour | 5 | 4 |
 | Cross the Gaps | 7 | 10 |
 | The Long Way Home | 10 | 18 |
 
-Gray walls, S, and E cannot be changed. The game rejects gifts that block
-every route. **Undo** reverses one edit. **Reset Board** clears the gifts.
-**Hint** checks one added gift at a time, so it can miss useful combinations.
+The start, exit, and gray walls are protected. Gifts that seal the exit are
+rejected. **Undo** reverses an edit; **Reset Board** clears gifts. **Hint**
+tries one added gift at a time and can miss useful combinations.
 
-Best scores are saved in `scores.txt`. Gift layouts last for the current
-session. **Full Screen** or **F11** expands the window; **Esc** returns.
-On macOS, **Music: on/off** controls the Jingle Bells loop.
+Best scores stay in `scores.txt`; gift layouts last for the session.
+**Full Screen / F11** expands the window; **Esc** returns. Music is optional
+and uses the built-in macOS player. Windows and Linux are untested.
 
-## How the code works
+## Code and checks
 
-The main code is in `trap_the_bot.py`. `MazeBoard` checks the rules, and
-`GameWindow` handles the window and buttons. `shortest_path` uses
-breadth-first search (BFS) to find the route. The maps are in `levels.py`,
-and music is in `music.py`.
+| File or folder | Purpose |
+| --- | --- |
+| [trap_the_bot.py](trap_the_bot.py) | BFS route search, board rules, and Tkinter window |
+| [levels.py](levels.py) | Three level maps, gift limits, and targets |
+| [music.py](music.py) | Optional background music |
+| `test_*.py` | Tests for the rules, interface, and music controls |
+| [assets/](assets/) | Images, audio, and their source notes |
+| [docs/](docs/) | Code explanations |
+| [demo/](demo/README.md) | Presentation and print materials |
 
-- Inputs: clicks, buttons, level maps, and saved scores.
-- Processing: check the walls, find routes, compare hints, and calculate scores.
-- Outputs: the board, moving bot, messages, scores, and unlocked levels.
-
-Run the tests with:
+Inputs are clicks, buttons, maps, and saved scores. The program checks moves,
+uses BFS to find routes, compares hints, and calculates scores. Outputs are
+the board, animated bot, feedback, best scores, and unlocked levels.
 
 ```sh
 python3 -m unittest -v
 ```
 
-Expected: **33 tests, OK**. These check the rules, routes, hints, undo,
-scoring, level progress, animation, and music controls.
-
-More detail is in the [code guide](CODE_GUIDE.md). The [slides](demo/Trap_the_Bot_Demo.pptx)
-and [print pack](demo/booth/PRINT_THIS_Demo_Table_Pack.pdf) are in `demo`.
+Expected: **33 tests, OK**. Interface tests need a graphical desktop.
 
 ## AI help and sources
 
-I used Codex for Tkinter research and program structure, with help on code,
-debugging, tests, and notes. I used AI image generation for the robot faces,
-Santa, backgrounds, and showcase artwork. See the [full disclosure](RESOURCES.md).
+I used Codex for algorithm brainstorming, Tkinter research, program structure,
+coding help, debugging, tests, and explanatory notes. I used OpenAI image
+generation for the robot faces, Santa, backgrounds, and showcase artwork.
+
+The separate [AI Use and External Resources Disclosure](RESOURCES.md)
+explains these contributions and links to the sources.
